@@ -1,0 +1,157 @@
+diff --git a/export_presets.cfg b/export_presets.cfg
+index 807d0ec..939a820 100644
+--- a/export_presets.cfg
++++ b/export_presets.cfg
+@@ -5,37 +5,18 @@ runnable=true
+ custom_features=""
+ export_filter="all_resources"
+ include_filter="web.cfg,override.cfg"
+-exclude_filter=""
++exclude_filter="*.ico,test/*,test.tscn,editor/*,.autoconverted/*"
+ export_path=""
+-script_export_mode=0
++script_export_mode=1
+ 
+ [preset.0.options]
++custom_template/release=""
+ variant/extensions_support=false
+ variant/thread_support=false
+ vram_texture_compression/for_desktop=true
+ vram_texture_compression/for_mobile=false
+ html/custom_html_shell=""
+-html/canvas_resize_policy=2
+-html/focus_canvas_on_start=true
+-progressive_web_app/enabled=false
+-
+-[preset.1]
+-name="web-threads"
+-platform="Web"
+-runnable=true
+-custom_features="threads"
+-export_filter="all_resources"
+-include_filter="web.cfg,override.cfg"
+-exclude_filter=""
+-export_path=""
+-script_export_mode=0
+-
+-[preset.1.options]
+-variant/extensions_support=false
+-variant/thread_support=true
+-vram_texture_compression/for_desktop=true
+-vram_texture_compression/for_mobile=false
+-html/custom_html_shell=""
++html/head_include="<script>Error.stackTraceLimit = 0;</script>"
+ html/canvas_resize_policy=2
+ html/focus_canvas_on_start=true
+ progressive_web_app/enabled=false
+diff --git a/game.tscn b/game.tscn
+index 05431e6..361dde4 100644
+--- a/game.tscn
++++ b/game.tscn
+@@ -41,24 +41,28 @@ script = ExtResource("2")
+ process_mode = 3
+ stream = ExtResource("3")
+ bus = &"Music"
++playback_type = 1
+ parameters/looping = true
+ 
+ [node name="BattleLayer1" type="AudioStreamPlayer" parent="Audio/Music"]
+ process_mode = 3
+ stream = ExtResource("4")
+ bus = &"Music"
++playback_type = 1
+ parameters/looping = true
+ 
+ [node name="Title" type="AudioStreamPlayer" parent="Audio/Music"]
+ process_mode = 3
+ stream = ExtResource("5")
+ bus = &"Music"
++playback_type = 1
+ parameters/looping = true
+ 
+ [node name="Boss" type="AudioStreamPlayer" parent="Audio/Music"]
+ process_mode = 3
+ stream = ExtResource("6")
+ bus = &"Music"
++playback_type = 1
+ parameters/looping = true
+ 
+ [node name="SFX" type="Node" parent="Audio"]
+diff --git a/managers/game_manager.gd b/managers/game_manager.gd
+index d9e9e6f..aebd489 100644
+--- a/managers/game_manager.gd
++++ b/managers/game_manager.gd
+@@ -140,7 +140,7 @@ func _init() -> void :
+ 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Master"), linear_to_db(Data.user_data.volume))
+ 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Music"), linear_to_db(Data.user_data.volume_music))
+ 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("SFX"), linear_to_db(Data.user_data.volume_sfx))
+-	Mads.fullscreen_toggle.call_deferred(Data.user_data.fullscreen)
++	Data.user_data.fullscreen = false
+ 
+ 	on_game_ready.connect(RigidBodyTrayObj.OnGameReady)
+ 
+diff --git a/managers/preloads.gd b/managers/preloads.gd
+index a2c65a0..006a85b 100644
+--- a/managers/preloads.gd
++++ b/managers/preloads.gd
+@@ -469,7 +469,11 @@ func _thread_preform_task(thread: Thread = null) -> void :
+ 		_threads_at_work.append(thread)
+ 		mutex_unlock()
+ 
++	var frame_start: int = Time.get_ticks_msec()
+ 	while _tasks.size() > 0:
++		if !_use_threads && Time.get_ticks_msec() - frame_start > 25:
++			await get_tree().process_frame
++			frame_start = Time.get_ticks_msec()
+ 
+ 		if _tasks_priority.size() == 0 && _tasks_priority_processing > 0:
+ 			OS.delay_msec(10)
+diff --git a/ui/focus_rect/ui_focus_rect.gd b/ui/focus_rect/ui_focus_rect.gd
+index e31cbaa..d26dcab 100644
+--- a/ui/focus_rect/ui_focus_rect.gd
++++ b/ui/focus_rect/ui_focus_rect.gd
+@@ -26,6 +26,7 @@ class_name UIFocusRect extends Control
+ 
+ 
+ func _update_size() -> void :
++	if !has_node("B1"): return
+ 	$B1.visible = true
+ 	$B2.visible = hole_enable
+ 	$B3.visible = hole_enable
+diff --git a/ui/ui_main_menu.gd b/ui/ui_main_menu.gd
+index 976a18d..826d861 100644
+--- a/ui/ui_main_menu.gd
++++ b/ui/ui_main_menu.gd
+@@ -9,7 +9,7 @@ class_name UIMainMenu extends Control
+ 
+ func _ready() -> void :
+ 	thunders_timer.timeout.connect(_thunder)
+-	$Buttons / Quit.pressed.connect(get_tree().quit)
++	$Buttons / Quit.visible = false
+ 
+ 	await owner.ready
+ 
+diff --git a/user_data.gd b/user_data.gd
+index 4dfc9c3..abb14c2 100644
+--- a/user_data.gd
++++ b/user_data.gd
+@@ -24,7 +24,7 @@ static func Load() -> UserData:
+ @export var volume_music: float = 0.8
+ @export var volume_sfx: float = 0.8
+ @export var username_visible: bool = true
+-@export var fullscreen: bool = true
++@export var fullscreen: bool = false
+ @export var tutorial_enabled: bool = true
+ @export var swift: bool = false
+ @export var tutorial_key_completed: Dictionary[String, bool]
+diff --git a/web.cfg b/web.cfg
+index d2a326c..1e990bd 100644
+--- a/web.cfg
++++ b/web.cfg
+@@ -12,4 +12,5 @@ threads/thread_model=0
+ enabled=PackedStringArray()
+ 
+ [audio]
+-general/default_playback_type.web=0
++general/default_playback_type.web=1
++driver/output_latency.web=150

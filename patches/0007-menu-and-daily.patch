@@ -1,0 +1,453 @@
+diff --git a/managers/daily_manager.gd b/managers/daily_manager.gd
+index dbef6b6..81c5db8 100644
+--- a/managers/daily_manager.gd
++++ b/managers/daily_manager.gd
+@@ -187,9 +187,6 @@ func _on_game_end_data(_won: bool) -> void :
+ 	if new_highscore:
+ 		on_new_highscore.emit(score)
+ 
+-	if GM.is_daily:
+-		register_score(GM.random.seed, score, Player.overall_depth)
+-
+ 	GM.battle.on_battle_start_data.disconnect(_on_battle_start_data)
+ 	GM.battle.on_battle_end_winner.disconnect(_on_battle_end_winner)
+ 	GM.battle.on_weap_selected.disconnect(_on_weap_selected.unbind(1))
+diff --git a/ui/icon_github.png b/ui/icon_github.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..b4ff48eb0542f3330500c0240f4aa4b8a5db41cf
+GIT binary patch
+literal 1078
+zcmV-61j+k}P)<h;3K|Lk000e1NJLTq002M$002M;1^@s6s%dfF000C1Nkl<Zc-rlo
+zzfST{7{;G|=s+aKcmaA5jt=$H(Z$8l#4G6HN}?Zo7q5VXk;R3PDnmzZfuy8!ZAb}2
+zOZp88Ilwub)ANT`;**>~u;)C_uP<+*e}G^8s)%d=dBulqGW=%+0`kUZ5eSxG@D~7A
+zv^U%BwkhC3dVG9jz4h_!d!Pc~`FoPe1up>N1;9TU0MzhR3oZzP34sM*BfPHQX_{g>
+zogzsR%w{vp=X2C*HPq{MG#U*Y9UbBD@X!PZDg+t;8(*IvE#b2)!+1Q#a5%(ZFhG(d
+z+-(|-25j5L#l;2A&dzXfaG(pq71nwJ4Zu5yh9?_7iX!y;ee`-gX?P3W-rnNo<_4#y
+zr>YP>0Q}tsU}f*igpcDG-EJ4Y?^EB;^L*>}mc?#MmzS5gzrV-H$%zVtD-cyc)|L(6
+zt#D!@nCE%ubUK9s^8k@ReBX!f`*?VG!1eX@R#;o~2H<W1ft+Dw<sy53GMT`2T?9cO
+z9h|52u;=IJczSxm@$s?H_LP2L0l*(sV__J=aU7%J7ju&H20;MFaS(=~(!5jvqI-Wd
+z8ll;2GEJJ$`uxpi6Qj|HyB#Z&bOnTAh*qn`G`33!tyW9A5;l5($ljk!CU6|5l<+I&
+z*ZRWi>npb>5WPUI2jqDU*L6z|Pg~n{-NJqf1Moa=+3?B?PlFHy0X)w$2Oy5)jpIB`
+zmSru6szl}@A#^$&#Bpo}K)2haE-Dg$6^a#*^;%J%+5kjRwETK2Q~Dx%Ql)Z8PrmOX
+ziXy!L`u%=kQ)NojuMmJN%a*_Ds?hjYBE9u`J!Dy?2f%ndE<4*sKwZ9t01Ssi;YD?H
+zeqD2m_!a^%7z{-I&1iVhHOMLv@y!L0rs?uDR+T^hG$l!bG)>h2OsCVbb0~@Dp9?_b
+zBxaSx^Unn^o6XA3pd_AuE`a%bUUmj0@%(cE)M~Y|GboAYp9`Q~ua})cNj(3|OD?o)
+zY?fthJrw47zLW0)MYK3)sr{T_SyH*MvJ(I%zbu)U`^Qy4=>SAZO!xHxlh+&Mt~)cJ
+zteaf?E!!B2hL%}J3IOY9z<Qm0t;nyrT}Vq0AWM{Y&W|VAYLVSe8h~ohsz~cmV7=5y
+z5LG%;qz!;*Nmn(zG60%^T{bZtV6`0v$>1yqIx9ifT-tiTE*qcDwKf23x#d*Im}w9y
+z^V6~!`7K}q!Y<&h+;-k>x3%29PRisq+Xf>G08LGhx94`TjSg)*5TUCI${dsoD-TqV
+zJz#*ZJ1F;Eci=ok@s2&I0*d!{5khv^#tjY|f_koiS>5AVH2gk7C>(yDAV`N_$i`Y@
+w{2}8VnjfOHv4;;%%0MVPAa588|Eqn}e_=rlQg|$IRsaA107*qoM6N<$f_jwokpKVy
+
+literal 0
+HcmV?d00001
+
+diff --git a/ui/menu/daily_run/ui_menu_daily.gd b/ui/menu/daily_run/ui_menu_daily.gd
+index 42923fa..ddf3d9a 100644
+--- a/ui/menu/daily_run/ui_menu_daily.gd
++++ b/ui/menu/daily_run/ui_menu_daily.gd
+@@ -2,60 +2,16 @@ extends Control
+ 
+ @onready var label_time_left: Label = $Time
+ @onready var btn_play: UIBtnText = $Play
+-@onready var tab_con: TabContainer = $TabContainer
+-@onready var friends_btn: CheckButton = $Friends / CheckButton
+-@onready var friends_label: Label = $Friends / Label
+-var active_tab: int = -1
+-var scores: Array[UIDailyScore]
+-var friends_only: bool = false:
+-	set(v):
+-		friends_only = v
+-		friends_label.modulate = Color.WHITE if friends_only else Color.DIM_GRAY
++
+ 
+ func _ready() -> void :
+ 	GM.on_game_ready.connect(_on_game_ready)
+-	$Description.meta_clicked.connect(OS.shell_open)
+-	btn_play.disabled = true
+ 	btn_play.pressed.connect(_on_play)
+-	friends_btn.toggled.connect(_on_friends_toggle)
+-	friends_only = false
+ 	set_process(false)
+-	tab_con.tab_changed.connect(_populate)
+-
+-
+-func _on_friends_toggle(toggle_on: bool) -> void :
+-	friends_only = toggle_on
+-	_populate(tab_con.current_tab)
+-
+-
+-func _populate(tab_id: int) -> void :
+-	btn_play.disabled = true
+-	friends_btn.disabled = true
+-	GM.ui.menu.btn_return.disabled = true
+-	active_tab = -1
+-	label_time_left.visible = false
+-	for i: int in tab_con.get_child_count():
+-		tab_con.set_tab_disabled(i, true)
+-
+-	var board: UIDailyBoard = tab_con.get_child(tab_id)
+-	var can_play: bool = await board.populate_board(friends_only)
+-
+-	for i: int in tab_con.get_child_count():
+-		tab_con.set_tab_disabled(i, false)
+-	active_tab = tab_id
+-	label_time_left.visible = true
+-	friends_btn.disabled = false
+-	GM.ui.menu.btn_return.disabled = false
+-	match active_tab:
+-		0:
+-			label_time_left.text = "Complete"
+-		1:
+-			btn_play.disabled = !can_play
+ 
+ 
+ func _process(_delta: float) -> void :
+-	if active_tab == 1:
+-		label_time_left.text = "Reset in " + Daily.get_time_left()
++	label_time_left.text = "Reset in " + Daily.get_time_left()
+ 
+ 
+ func _on_game_ready() -> void :
+@@ -64,30 +20,12 @@ func _on_game_ready() -> void :
+ 
+ func _on_menu_trigger(key: String, enable: bool) -> void :
+ 	if key == "daily":
+-		if enable:
+-			set_process(true)
+-			var prev: int = tab_con.current_tab
+-			tab_con.current_tab = 1
+-			if tab_con.current_tab == prev:
+-				_populate(1)
+-			btn_play.disabled = true
+-		else:
+-			set_process(false)
+-			btn_play.disabled = true
++		set_process(enable)
+ 
+ 
+ func _on_play() -> void :
+-
+-	GM.ui.overlay_await_trigger("[wave]checking connection...")
+-	var is_online = await Steamworks.is_online_await()
+-	GM.ui.overlay_await_close()
+-
+-	if is_online:
+-		GM.ui.menu.close_all()
+-		var run_data: RunData = RunData.new()
+-		run_data.char_name = "random"
+-		run_data.random_seed = Daily.get_daily_seed()
+-		GM.start_run(run_data)
+-
+-	else:
+-		FX.CreateText("Can't play offline!", GM.screen_size * 0.5, Color.RED, 32, FX.DEPTH_TOP)
++	GM.ui.menu.close_all()
++	var run_data: RunData = RunData.new()
++	run_data.char_name = "random"
++	run_data.random_seed = Daily.get_daily_seed()
++	GM.start_run(run_data)
+diff --git a/ui/menu/ui_options.gd b/ui/menu/ui_options.gd
+index 7233161..378439c 100644
+--- a/ui/menu/ui_options.gd
++++ b/ui/menu/ui_options.gd
+@@ -2,7 +2,6 @@ extends Control
+ 
+ const SWITF_VALUE: float = 1.0
+ 
+-@onready var btn_username: CheckButton = $Options / DisplayUsername
+ @onready var btn_fullscreen: CheckButton = $Options / Fullscreen
+ @onready var btn_swift: CheckButton = $Options / Swift
+ @onready var btn_tutorial: CheckButton = $Options / Tutorial
+@@ -23,7 +22,6 @@ func _on_game_ready() -> void :
+ 	slider_music.value_changed.connect(_volume_changed.bind("Music"))
+ 	slider_sfx.value_changed.connect(_volume_changed.bind("SFX"))
+ 	btn_abandon.pressed.connect(_on_abandon_run)
+-	btn_username.toggled.connect(_toggled_username)
+ 	btn_fullscreen.toggled.connect(_toggled_fullscreen)
+ 	btn_swift.toggled.connect(_toggled_swift)
+ 	btn_tutorial.toggled.connect(_toggle_tutorial)
+@@ -34,8 +32,6 @@ func _on_game_ready() -> void :
+ 	_volume_changed(Data.user_data.volume * 100.0, "Master")
+ 	_volume_changed(Data.user_data.volume_music * 100.0, "Music")
+ 	_volume_changed(Data.user_data.volume_sfx * 100.0, "SFX")
+-	btn_username.button_pressed = Data.user_data.username_visible
+-	GM.ui.connection_container.visible = Data.user_data.username_visible
+ 	btn_fullscreen.button_pressed = Data.user_data.fullscreen
+ 	btn_swift.button_pressed = Data.user_data.swift
+ 	Engine.time_scale = SWITF_VALUE if Data.user_data.swift else 1.0
+@@ -58,12 +54,6 @@ func _toggle_tutorial(toggled_on: bool) -> void :
+ 	Data.save_user_data()
+ 
+ 
+-func _toggled_username(toggled_on: bool) -> void :
+-	GM.ui.connection_container.visible = toggled_on
+-	Data.user_data.username_visible = toggled_on
+-	Data.save_user_data()
+-
+-
+ func _toggled_fullscreen(toggled_on: bool) -> void :
+ 	Mads.fullscreen_toggle(toggled_on)
+ 	Data.user_data.fullscreen = toggled_on
+diff --git a/ui/ui.tscn b/ui/ui.tscn
+index 1552f4c..07ee15d 100644
+--- a/ui/ui.tscn
++++ b/ui/ui.tscn
+@@ -109,7 +109,7 @@
+ [ext_resource type="Texture2D" uid="uid://bk2ti70ooeia7" path="res://ui/main_menu/sprites/shine_sheet.png" id="107"]
+ [ext_resource type="Texture2D" uid="uid://duieoh033c8le" path="res://socials/message.png" id="108"]
+ [ext_resource type="PackedScene" uid="uid://dbjn3g30j27x0" path="res://ui/btn/ui_btn_link.tscn" id="109"]
+-[ext_resource type="Texture2D" uid="uid://4prtbunofdjr" path="res://ui/icon_bug_report.png" id="110"]
++[ext_resource type="Texture2D" path="res://ui/icon_github.png" id="110"]
+ [ext_resource type="Texture2D" uid="uid://ysu4vjvgogar" path="res://socials/credits.png" id="111"]
+ [ext_resource type="Texture2D" uid="uid://cl4vmmxog8j8s" path="res://socials/stats.png" id="112"]
+ [ext_resource type="Texture2D" uid="uid://dd4d3w8b2qf0b" path="res://socials/discord.png" id="113"]
+@@ -120,7 +120,6 @@
+ [ext_resource type="Script" uid="uid://iidkxemtjc8c" path="res://ui/menu/ui_menu_play.gd" id="118"]
+ [ext_resource type="PackedScene" uid="uid://j66j1bb3o37o" path="res://ui/menu/characters/ui_menu_characters.tscn" id="119"]
+ [ext_resource type="Script" uid="uid://bowjkdnr7gf8t" path="res://ui/menu/daily_run/ui_menu_daily.gd" id="120"]
+-[ext_resource type="PackedScene" uid="uid://dehg1xc4scbe" path="res://ui/menu/daily_run/board/ui_daily_board.tscn" id="121"]
+ [ext_resource type="Texture2D" uid="uid://c75xwwctwrbgl" path="res://ui/menu/daily_run/info.png" id="122"]
+ [ext_resource type="Texture2D" uid="uid://bgvdjuj5jk2tl" path="res://ui/menu/daily_run/score.png" id="123"]
+ [ext_resource type="Script" uid="uid://ysjfwp64gyyr" path="res://ui/menu/ui_options.gd" id="124"]
+@@ -5171,6 +5170,14 @@ label_anchor_preset = 6
+ label_text_horizontal_alignment = 0
+ hover_move_offset = Vector2(100, 0)
+ 
++[node name="WebPort" parent="Control/MainMenu/Buttons" instance=ExtResource("13")]
++layout_mode = 2
++size_flags_horizontal = 1
++text = "Port by Cirsius"
++label_anchor_preset = 6
++label_text_horizontal_alignment = 0
++hover_move_offset = Vector2(100, 0)
++
+ [node name="Achievements" parent="Control/MainMenu/Buttons" instance=ExtResource("13")]
+ visible = false
+ layout_mode = 2
+@@ -5242,19 +5249,19 @@ description = "[center][font_size=28]News"
+ pos = 1
+ metadata/_custom_type_script = "uid://bmxd3ec5b5qox"
+ 
+-[node name="BtnReport" parent="Control/MainMenu/Socials" instance=ExtResource("109")]
++[node name="BtnGithub" parent="Control/MainMenu/Socials" instance=ExtResource("109")]
+ custom_minimum_size = Vector2(64, 64)
+ layout_mode = 2
+ size_flags_horizontal = 0
+ size_flags_vertical = 8
+-link = "https://tested-geranium-265.notion.site/24bf67088938805a811ef43c3dbf16e3?pvs=105"
++link = "https://github.com/degloved-net/die-lich-web"
+ texture = ExtResource("110")
+ texture_offset = Vector2(32, 32)
+ scale_hover = Vector2(1.1, 1.1)
+ 
+-[node name="UIHoverInfo" type="Node" parent="Control/MainMenu/Socials/BtnReport"]
++[node name="UIHoverInfo" type="Node" parent="Control/MainMenu/Socials/BtnGithub"]
+ script = ExtResource("40")
+-description = "[center][font_size=28]Report a Bug"
++description = "[center][font_size=28]GitHub"
+ pos = 1
+ metadata/_custom_type_script = "uid://bmxd3ec5b5qox"
+ 
+@@ -5541,57 +5548,10 @@ offset_right = 176.0
+ offset_bottom = 51.0
+ grow_horizontal = 2
+ theme_override_font_sizes/font_size = 40
+-text = "Daily Top 30"
++text = "Daily Run"
+ horizontal_alignment = 1
+ vertical_alignment = 1
+ 
+-[node name="Description" type="RichTextLabel" parent="Control/Menu/Control/Daily"]
+-visible = false
+-layout_mode = 1
+-anchors_preset = 8
+-anchor_left = 0.5
+-anchor_top = 0.5
+-anchor_right = 0.5
+-anchor_bottom = 0.5
+-offset_left = -132.0
+-offset_top = -295.0
+-offset_right = 132.0
+-offset_bottom = -253.0
+-grow_horizontal = 2
+-grow_vertical = 2
+-theme_override_colors/default_color = Color(0.501961, 0.501961, 0.501961, 1)
+-bbcode_enabled = true
+-text = "[url=https://discord.com/invite/uB3ryH9Xbg]The top players will be posted on the discord server[/url].
+-
+-"
+-fit_content = true
+-scroll_active = false
+-horizontal_alignment = 1
+-
+-[node name="TabContainer" type="TabContainer" parent="Control/Menu/Control/Daily"]
+-layout_mode = 1
+-anchors_preset = 15
+-anchor_right = 1.0
+-anchor_bottom = 1.0
+-offset_left = 420.0
+-offset_top = 67.0
+-offset_right = -420.0
+-offset_bottom = -190.0
+-grow_horizontal = 2
+-grow_vertical = 2
+-tab_alignment = 1
+-current_tab = 0
+-
+-[node name="Yesterday" parent="Control/Menu/Control/Daily/TabContainer" instance=ExtResource("121")]
+-visible = false
+-layout_mode = 2
+-day_offset = -1
+-metadata/_tab_index = 0
+-
+-[node name="Today" parent="Control/Menu/Control/Daily/TabContainer" instance=ExtResource("121")]
+-visible = false
+-layout_mode = 2
+-
+ [node name="Time" type="Label" parent="Control/Menu/Control/Daily"]
+ layout_mode = 1
+ anchors_preset = 8
+@@ -5600,9 +5560,9 @@ anchor_top = 0.5
+ anchor_right = 0.5
+ anchor_bottom = 0.5
+ offset_left = -136.5
+-offset_top = -268.0
++offset_top = -82.0
+ offset_right = 137.5
+-offset_bottom = -240.0
++offset_bottom = -54.0
+ grow_horizontal = 2
+ grow_vertical = 2
+ theme_override_colors/font_color = Color(0.5, 0.5, 0.5, 1)
+@@ -5611,48 +5571,34 @@ text = "Reset in 24:00:00"
+ horizontal_alignment = 1
+ vertical_alignment = 1
+ 
+-[node name="Friends" type="HBoxContainer" parent="Control/Menu/Control/Daily"]
+-layout_mode = 1
+-anchors_preset = 7
+-anchor_left = 0.5
+-anchor_top = 1.0
+-anchor_right = 0.5
+-anchor_bottom = 1.0
+-offset_left = -114.0
+-offset_top = -183.0
+-offset_right = 114.0
+-offset_bottom = -167.0
+-grow_horizontal = 2
+-grow_vertical = 0
+-
+-[node name="CheckButton" type="CheckButton" parent="Control/Menu/Control/Daily/Friends"]
+-layout_mode = 2
+-
+-[node name="Label" type="Label" parent="Control/Menu/Control/Daily/Friends"]
+-layout_mode = 2
+-text = "Display Only Steam Friends"
+-
+ [node name="Play" parent="Control/Menu/Control/Daily" instance=ExtResource("13")]
+ layout_mode = 1
+-anchors_preset = 7
++anchors_preset = 8
+ anchor_left = 0.5
+-anchor_top = 1.0
++anchor_top = 0.5
+ anchor_right = 0.5
+-anchor_bottom = 1.0
++anchor_bottom = 0.5
+ offset_left = -222.0
+-offset_top = -160.0
++offset_top = -35.0
+ offset_right = 222.0
+-offset_bottom = -90.0
+-grow_vertical = 0
++offset_bottom = 35.0
++grow_vertical = 2
+ text = "Play Daily Run"
+ hover_move_offset = Vector2(0, -6)
+ 
+ [node name="Info" type="HBoxContainer" parent="Control/Menu/Control/Daily"]
+-layout_mode = 0
+-offset_left = 420.0
+-offset_top = 53.0
+-offset_right = 488.0
+-offset_bottom = 93.0
++layout_mode = 1
++anchors_preset = 8
++anchor_left = 0.5
++anchor_top = 0.5
++anchor_right = 0.5
++anchor_bottom = 0.5
++offset_left = -34.0
++offset_top = 52.0
++offset_right = 34.0
++offset_bottom = 92.0
++grow_horizontal = 2
++grow_vertical = 2
+ 
+ [node name="Btn0" parent="Control/Menu/Control/Daily/Info" instance=ExtResource("66")]
+ custom_minimum_size = Vector2(32, 32)
+@@ -5664,13 +5610,11 @@ texture_offset = Vector2(16, 16)
+ script = ExtResource("40")
+ description = "[font_size=20]How the Daily Works[/font_size][color=gray]
+ 
+-- All players compete on the same generated seed.
++- Everyone plays the same generated seed.
+ 
+ - A new seed becomes available every day at 00:00 UTC.
+ 
+-- All items are unlocked for the daily run.
+-
+-- The top 30 scores are posted on the official Discord server."
++- All items are unlocked for the daily run."
+ metadata/_custom_type_script = "uid://bmxd3ec5b5qox"
+ 
+ [node name="Btn1" parent="Control/Menu/Control/Daily/Info" instance=ExtResource("66")]
+@@ -5747,12 +5691,6 @@ theme_override_font_sizes/font_size = 20
+ button_pressed = true
+ text = "Tutorial"
+ 
+-[node name="DisplayUsername" type="CheckButton" parent="Control/Menu/Control/Options/Options"]
+-layout_mode = 2
+-theme_override_font_sizes/font_size = 20
+-button_pressed = true
+-text = "Display Steam Username"
+-
+ [node name="Swift" type="CheckButton" parent="Control/Menu/Control/Options/Options"]
+ visible = false
+ layout_mode = 2
+@@ -6482,14 +6420,6 @@ mouse_filter = 2
+ theme_override_constants/separation = 2
+ metadata/_edit_lock_ = true
+ 
+-[node name="Icon" type="TextureRect" parent="Control/Connection"]
+-custom_minimum_size = Vector2(16, 16)
+-layout_mode = 2
+-mouse_filter = 2
+-texture = ExtResource("126")
+-expand_mode = 1
+-metadata/_edit_lock_ = true
+-
+ [node name="Username" type="Label" parent="Control/Connection"]
+ layout_mode = 2
+ size_flags_horizontal = 3
+@@ -6497,7 +6427,7 @@ theme_override_colors/font_color = Color(0.843184, 0.843184, 0.843184, 1)
+ theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+ theme_override_constants/shadow_offset_x = 1
+ theme_override_constants/shadow_offset_y = 1
+-text = "offline"
++text = "Web Port Version 0"
+ vertical_alignment = 1
+ metadata/_edit_lock_ = true
+ 
+diff --git a/ui/ui_main_menu.gd b/ui/ui_main_menu.gd
+index 826d861..7409b05 100644
+--- a/ui/ui_main_menu.gd
++++ b/ui/ui_main_menu.gd
+@@ -10,6 +10,7 @@ class_name UIMainMenu extends Control
+ func _ready() -> void :
+ 	thunders_timer.timeout.connect(_thunder)
+ 	$Buttons / Quit.visible = false
++	$Buttons / WebPort.pressed.connect(OS.shell_open.bind("https://cirsius.net"))
+ 
+ 	await owner.ready
+ 

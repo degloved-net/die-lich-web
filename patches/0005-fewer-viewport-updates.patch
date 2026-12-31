@@ -1,0 +1,39 @@
+diff --git a/battle/tray_obj/_tray_obj.tscn b/battle/tray_obj/_tray_obj.tscn
+index b9e3b3b..c0d96f0 100644
+--- a/battle/tray_obj/_tray_obj.tscn
++++ b/battle/tray_obj/_tray_obj.tscn
+@@ -203,7 +203,7 @@ stretch = true
+ transparent_bg = true
+ handle_input_locally = false
+ size = Vector2i(160, 160)
+-render_target_update_mode = 4
++render_target_update_mode = 3
+ 
+ [node name="TextureRectSprite" type="Container" parent="Visuals/Object/SubViewport"]
+ custom_minimum_size = Vector2(96, 96)
+diff --git a/battle/weapons/_weapon.tscn b/battle/weapons/_weapon.tscn
+index 719239b..ef65bc2 100644
+--- a/battle/weapons/_weapon.tscn
++++ b/battle/weapons/_weapon.tscn
+@@ -1087,7 +1087,7 @@ stretch = true
+ transparent_bg = true
+ handle_input_locally = false
+ size = Vector2i(131, 452)
+-render_target_update_mode = 4
++render_target_update_mode = 3
+ 
+ [node name="TextureRect" type="TextureRect" parent="Visuals/SubViewportContainer/SubViewport"]
+ anchors_preset = 8
+diff --git a/ui/map/ui_map_parent.tscn b/ui/map/ui_map_parent.tscn
+index 5a443f8..0603a99 100644
+--- a/ui/map/ui_map_parent.tscn
++++ b/ui/map/ui_map_parent.tscn
+@@ -154,7 +154,7 @@ stretch = true
+ transparent_bg = true
+ handle_input_locally = false
+ size = Vector2i(528, 1282)
+-render_target_update_mode = 4
++render_target_update_mode = 3
+ 
+ [node name="NodesParent" type="Control" parent="ScrollContainer/MarginContainer/Control/SubViewportContainer/SubViewport"]
+ layout_mode = 3
