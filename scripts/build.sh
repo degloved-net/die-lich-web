@@ -17,7 +17,7 @@ fail() {
 
 [[ -f "$root/work/project/project.godot" ]] || fail 'missing work/project; run scripts/recover.sh first'
 [[ -s "$template" ]] || fail 'missing web engine; run scripts/build-tools.sh first'
-for tool in rsync ffmpeg jq; do
+for tool in rsync ffmpeg jq node; do
     command -v "$tool" >/dev/null || fail "missing tool: $tool"
 done
 ask_path godot 'godot executable' "$(command -v godot || true)"
@@ -52,6 +52,16 @@ encode_all() {
     find "$project/.godot/imported" -type f \( -name '*.oggvorbisstr' -o -name '*.sample' -o -name '*.ogg-*.md5' -o -name '*.wav-*.md5' \) -delete
 }
 
+add_loading_screen() {
+    local name found art=()
+    for name in library_hero.jpg logo.png; do
+        found="$(find -L "$HOME/.steam/steam/appcache/librarycache/3415570" "$HOME/.local/share/Steam/appcache/librarycache/3415570" -name "$name" -print -quit 2>/dev/null || true)"
+        if [[ -z "$found" ]]; then echo "note: steam has no $name for the loading screen"; fi
+        art+=("$found")
+    done
+    node "$root/scripts/loading-screen.mjs" "$1" 'Die For The Lich' '#e8202a' '#10040a' "${art[@]}"
+}
+
 run_godot() {
     local log="$1"
     shift
@@ -73,6 +83,7 @@ for name in web web-lite; do
     for file in index.html index.pck index.wasm; do
         [[ -s "$output/$file" ]] || fail "missing export: $output/$file"
     done
+    add_loading_screen "$output/index.html"
     echo "exported $output"
 done
 

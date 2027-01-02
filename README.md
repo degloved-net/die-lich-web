@@ -6,4 +6,4 @@ see [godot web port template](https://github.com/degloved-net/godot-web-port-tem
 
 run `sh scripts/build-tools.sh` once before the first build, it makes a smaller and faster engine
 
-on debian/ubuntu: `sudo apt install curl git patch python3-venv ffmpeg jq rsync`
+on debian/ubuntu: `sudo apt install curl git patch python3-venv ffmpeg jq nodejs rsync`
