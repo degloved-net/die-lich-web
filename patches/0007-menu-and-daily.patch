@@ -435,7 +435,7 @@ index 1552f4c..07ee15d 100644
  theme_override_constants/shadow_offset_x = 1
  theme_override_constants/shadow_offset_y = 1
 -text = "offline"
-+text = "Web Port Version 0"
++text = "Web Port Version 1"
  vertical_alignment = 1
  metadata/_edit_lock_ = true
  
